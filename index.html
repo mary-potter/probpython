@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Python Tasks</title>
+  <style>
+    body { font-family: Arial; margin: 20px; }
+    textarea { width: 100%; font-family: monospace; }
+    #code { height: 200px; }
+    .task { border: 1px solid #ccc; padding: 10px; margin: 10px 0; }
+    .io { display: flex; gap: 10px; margin-top: 10px; }
+    .io textarea { height: 100px; flex: 1; }
+    table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: center; white-space: pre-line; }
+    .ok { background-color: #c8f7c5; }    /* зелёный */
+    .fail { background-color: #f7c5c5; }  /* красный */
+  </style>
+</head>
+<body onload="brython()">
+  <h1>Python Training Platform</h1>
+
+  <div class="task">
+    <h3>Задача 1: Сложить два числа</h3>
+    <p>Напиши программу, которая читает два числа и выводит их сумму.</p>
+
+    <textarea id="code"></textarea><br>
+    <button onclick="runCode()">Запустить</button>
+    <button onclick="runAllTests()">Проверить во всех тестах</button>
+
+    <div class="io">
+      <div>
+        <h4>Входные данные:</h4>
+        <textarea id="stdin"></textarea>
+      </div>
+      <div>
+        <h4>Выходные данные:</h4>
+        <textarea id="stdout" readonly></textarea>
+      </div>
+    </div>
+    
+    <!-- Таблица тестов -->
+    <h3>Тесты</h3>
+    <table id="testsTable">
+      <thead>
+        <tr>
+          <th>Вводные данные</th>
+          <th>Ожидаемый вывод</th>
+          <th>Что вывела программа</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>2
+3</td>
+          <td>5</td>
+          <td></td>
+        </tr>
+        <tr>
+          <td>10
+7</td>
+          <td>17</td>
+          <td></td>
+        </tr>
+        <tr>
+          <td>0
+0</td>
+          <td>0</td>
+          <td></td>
+        </tr>
+      </tbody>
+    </table>
+
+  </div>
+
+  <!-- Подключение Brython -->
+  <script src="https://cdn.jsdelivr.net/npm/brython@3.11.0/brython.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/brython@3.11.0/brython_stdlib.js"></script>
+
+  <script>
+    function runCode(inputData=null) {
+      const code = document.getElementById("code").value;
+      const stdin = (inputData ? inputData.split("\n") : document.getElementById("stdin").value.split("\n"));
+      let inputIndex = 0;
+
+      try {
+        __BRYTHON__.builtins.input = function() {
+          return stdin[inputIndex++] || "";
+        };
+
+        let output = "";
+        __BRYTHON__.stdout = {write: s => output += s};
+
+        if (!inputData) {
+          document.getElementById("stdout").value = "";
+        }
+
+        eval(__BRYTHON__.python_to_js(code));
+
+        if (!inputData) {
+          document.getElementById("stdout").value = output;
+        }
+
+        return output.trim();
+      } catch (e) {
+        if (!inputData) {
+          document.getElementById("stdout").value = "Ошибка: " + e;
+        }
+        return "Ошибка: " + e;
+      }
+    }
+
+    function runAllTests() {
+      let table = document.getElementById("testsTable").getElementsByTagName("tbody")[0];
+      for (let row of table.rows) {
+        let input = row.cells[0].innerText; // теперь это реально многострочный текст
+        let expected = row.cells[1].innerText.trim();
+        let result = runCode(input).trim();
+        row.cells[2].innerText = result;
+
+        if (result === expected) {
+          row.cells[2].className = "ok";
+        } else {
+          row.cells[2].className = "fail";
+        }
+      }
+    }
+  </script>
+</body>
+</html>
